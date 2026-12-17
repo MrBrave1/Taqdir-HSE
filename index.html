@@ -54,19 +54,50 @@ a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
   .skills dt{float:none;width:auto}
   .skills dd{margin-left:0}
 }
+.print-only{display:none}
+.toolbar{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px 12px;margin:-14px 0 14px;color:var(--muted);font-size:.82rem}
+.save-btn{padding:8px 16px;border:0;border-radius:5px;background:var(--hi);color:#fff;font:700 .9rem Calibri,"Segoe UI",Arial,sans-serif;cursor:pointer}
+.save-btn:hover,.save-btn:focus-visible{background:var(--brand)}
+@page{size:A4;margin:0}
 @media print{
-  @page{size:A4;margin:12mm}
-  body{background:#fff;font-size:10.5pt}
-  .page{max-width:none;padding:0;border:0}
-  .dl-btn,footer{display:none}
-  .facts,h2{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;font-size:9.4pt;line-height:1.32}
+  .page{max-width:none;margin:0;padding:9mm 12mm;border:0}
+  .toolbar,.dl-btn,footer,.screen-only{display:none}
+  .print-only{display:inline}
+  h1{font-size:21pt}
+  .role{margin:2px 0 4px;font-size:10.5pt}
+  h2{margin:9px 0 4px;padding-bottom:2px;font-size:9.6pt;break-after:avoid}
+  p{margin:0 0 4px}
+  ul{margin:2px 0 0;padding-left:15px}
+  li{margin:0}
+  .facts{margin-top:8px}
+  .facts div{padding:5px 8px}
+  .facts dt{font-size:7.5pt}
+  .facts dd{font-size:8.8pt}
+  .counters{margin-top:8px;padding:7px 10px}
+  .counters .note{margin:0 0 5px;font-size:7.5pt}
+  .counters .hero{margin-bottom:6px}
+  .counters .big{font-size:15pt}
+  .counters .big small{font-size:8pt;margin:0 6px 0 2px}
+  .stats{gap:6px}
+  .stats div{padding-top:4px}
+  .stats dt{font-size:7.5pt}
+  .stats dd{font-size:13pt}
+  .job{margin-bottom:7px}
+  .org{margin-bottom:2px}
+  .skills dt{width:125px}
+  .skills dd{margin:0 0 2px 125px}
   .job,.facts,.counters{break-inside:avoid}
-  .counters{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
 <body>
 <div class="page">
+<div class="toolbar">
+  <span>In the print window choose “Save as PDF”, paper size A4.</span>
+  <button class="save-btn" type="button" onclick="window.print()">Save as PDF (A4)</button>
+</div>
 <header>
   <h1>Taqdir Ansari</h1>
   <p class="role">Safety Officer (HSE) | Refinery and Commercial Construction Sites</p>
@@ -93,7 +124,7 @@ a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 
   <section class="counters" id="counters" aria-labelledby="h-counters">
     <h2 id="h-counters">EXPERIENCE AT A GLANCE</h2>
-    <p class="note">Experience time updates live from my work history dates. Activity totals start from my recorded counts as of 3 December 2026 and are projected forward at my usual pace: about one toolbox talk per day, one training per week, one mock drill per quarter and one first aid case per month.</p>
+    <p class="note"><span class="screen-only">Experience time updates live from my work history dates. Activity totals start from my recorded counts as of 3 December 2026 and are projected forward at my usual pace: about one toolbox talk per day, one training per week, one mock drill per quarter and one first aid case per month.</span><span class="print-only">Experience time and activity totals are as of the date this PDF was saved. Activity totals are projected from my recorded counts as of 3 December 2026 at my usual pace.</span></p>
     <div class="hero">
       <div class="big"><span id="c-years">3</span><small>years</small><span id="c-months">2</span><small>months</small><span id="c-days">12</span><small>days in safety roles</small></div>
     </div>
@@ -259,6 +290,12 @@ a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
     }, { threshold: 0.4 });
     fixed.forEach(function(el){ el.textContent = '0'; io.observe(el); });
   }
+
+  // Saving as PDF: show final totals even if the counters were never scrolled into view
+  window.addEventListener('beforeprint', function(){
+    fixed.forEach(function(el){ el.textContent = el.getAttribute('data-count'); });
+    render(new Date());
+  });
 
   startLive();
 })();
